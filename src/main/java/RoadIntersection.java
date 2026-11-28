@@ -113,6 +113,7 @@ public class RoadIntersection extends JPanel {
         final Route route;
         final Path path;
         double s = 0;
+        boolean braking;                                             // true while the car is held back
         Vehicle(int a, Route r, Path p) { approach = a; route = r; path = p; }
     }
 
@@ -216,7 +217,9 @@ public class RoadIntersection extends JPanel {
                     ns = Math.min(ns, STOP_TARGET);
                 if (leader != null)                                  // keep a safe distance
                     ns = Math.min(ns, leader.s - (VEH_LEN + GAP));
+                double before = v.s;
                 v.s = Math.max(v.s, ns);
+                v.braking = (v.s - before) < SPEED * dt * 0.5;       // barely moving = braking
                 leader = v;
             }
         }
@@ -276,6 +279,18 @@ public class RoadIntersection extends JPanel {
             g.fill(new RoundRectangle2D.Double(-VEH_LEN / 2, -VEH_W / 2, VEH_LEN, VEH_W, 6, 6));
             g.setColor(new Color(0x222222));                         // windshield
             g.fillRect((int) (VEH_LEN / 6), (int) (-VEH_W / 2 + 2), (int) (VEH_LEN / 5), (int) (VEH_W - 4));
+
+            if (v.braking) {                                         // rear brake lights
+                g.setColor(Color.RED);
+                g.fillRect((int) (-VEH_LEN / 2), (int) (-VEH_W / 2 + 1), 3, 4);
+                g.fillRect((int) (-VEH_LEN / 2), (int) (VEH_W / 2 - 5), 3, 4);
+            }
+            if (v.route != Route.STRAIGHT && v.s < v.path.exitS      // blinking turn signal
+                    && (System.currentTimeMillis() / 300) % 2 == 0) {
+                g.setColor(new Color(0xFFA500));
+                int sy = v.route == Route.RIGHT ? (int) (VEH_W / 2 - 4) : (int) (-VEH_W / 2);
+                g.fillRect((int) (VEH_LEN / 2 - 5), sy, 4, 4);
+            }
             g.setTransform(old);
         }
 
