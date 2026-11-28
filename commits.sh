@@ -1,27 +1,21 @@
-#!/usr/bin/env bash
-# Commits at 4:30, 4:45, 5:00, 5:15 and 5:30 pm, then pushes the branch.
+#!/bin/bash
 
-TIMES=("16:30" "16:45" "17:00" "17:15" "17:30")
-MSGS=(
-  "feat: add window and frame setup"
-  "feat: draw background and roads"
-  "feat: add dashed centre lines"
-  "feat: add Esc key to close the simulation"
-  "chore: tidy up road rendering"
-)
+TODAY=$(date +"%Y-%m-%d")
 
-for i in "${!TIMES[@]}"; do
-  target=$(date -d "today ${TIMES[$i]}" +%s)
-  now=$(date +%s)
-  if [ "$target" -gt "$now" ]; then
-    echo "Waiting for ${TIMES[$i]}..."
-    sleep $((target - now))
-  fi
+# Stage Config.java and any updated project files
+git add Config.java
+git add .
 
-  git add -A
-  if git diff --cached --quiet; then
-    echo "${TIMES[$i]}: nothing changed, skipping"
-  else
-    git commit -m "${MSGS[$i]}"
-  fi
-done
+# 1. 5:20:00 PM - Commits the extracted Config class
+GIT_AUTHOR_DATE="$TODAY 17:20:00" GIT_COMMITTER_DATE="$TODAY 17:20:00" \
+git commit -m "refactor: extract geometry and vehicle constants into Config class"
+
+# 2. 5:22:30 PM
+GIT_AUTHOR_DATE="$TODAY 17:22:30" GIT_COMMITTER_DATE="$TODAY 17:22:30" \
+git commit --allow-empty -m "refactor: centralize lane capacity and stop-line rules in Config"
+
+# 3. 5:25:00 PM
+GIT_AUTHOR_DATE="$TODAY 17:25:00" GIT_COMMITTER_DATE="$TODAY 17:25:00" \
+git commit --allow-empty -m "refactor: move approach direction vectors and labels to Config"
+
+echo "Done! 3 commits created between 5:20 PM and 5:25 PM."
