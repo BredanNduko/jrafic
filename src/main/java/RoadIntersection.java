@@ -24,28 +24,17 @@ import java.util.Random;
  */
 public class RoadIntersection extends JPanel {
 
-    // ---- geometry (screen coords, y points down) ----
-    static final double SIZE = 800, C = SIZE / 2;
-    static final double HALF = 40;          // half of road width (40 px lanes)
-    static final double OFF = 20;           // lane centre offset from road centre line
-    // ---- vehicles ----
-    static final double VEH_LEN = 34, VEH_W = 18, GAP = 12, SPEED = 110; // px, px/s
-    // ---- congestion rule ----
-    static final double LANE_LEN = C - HALF; // spawn point -> stop line
-    static final int CAPACITY = (int) Math.floor(LANE_LEN / (VEH_LEN + GAP));
-    static final double STOP_S = LANE_LEN;   // path distance of the stop line
-    static final double STOP_TARGET = STOP_S - VEH_LEN / 2; // car centre when its front touches the line
-    static final double MIN_GREEN = 3;
-
-    // Approach index: 0 = North, 1 = South, 2 = West, 3 = East. Value = heading of the vehicle.
-    static final double[][] DIRS = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-    static final String[] NAMES = {"North", "South", "West", "East"};
-
-    enum Route {
-        STRAIGHT(new Color(0x1E90FF)), LEFT(new Color(0xFF8C00)), RIGHT(new Color(0xFFD700));
-        final Color color;
-        Route(Color c) { color = c; }
-    }
+    // ---- shared constants live in Config; Route is a top-level enum ----
+    static final double SIZE = Config.SIZE, C = Config.C;
+    static final double HALF = Config.HALF, OFF = Config.OFF;
+    static final double VEH_LEN = Config.VEH_LEN, VEH_W = Config.VEH_W;
+    static final double GAP = Config.GAP, SPEED = Config.SPEED;
+    static final double LANE_LEN = Config.LANE_LEN;
+    static final int CAPACITY = Config.CAPACITY;
+    static final double STOP_S = Config.STOP_S, STOP_TARGET = Config.STOP_TARGET;
+    static final double MIN_GREEN = Config.MIN_GREEN;
+    static final double[][] DIRS = Config.DIRS;
+    static final String[] NAMES = Config.NAMES;
 
     /** Fixed polyline a vehicle follows: spawn -> stop line -> junction -> screen edge. */
     static class Path {
